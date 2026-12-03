@@ -35,3 +35,23 @@ jobs:
         run: python -m netops demo --json
       - name: Smoke test installed CLI
         run: netops demo --json
+
+  quantum-readiness:
+    name: QRA / OpenSSL hybrid loopback
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    container: ubuntu:26.04
+    env:
+      NETOPS_REQUIRE_HYBRID: '1'
+      PYTHONPATH: src
+    steps:
+      - name: Install Ubuntu TLS test tools
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends ca-certificates git openssl python3
+          openssl version
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Verify hybrid negotiation and fallbacks on loopback
+        run: python3 -m unittest discover -s tests -p test_qra.py -v

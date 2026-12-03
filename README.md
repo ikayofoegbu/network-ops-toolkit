@@ -159,6 +159,39 @@ Do not put employer IP ranges, production hostnames, credentials, troubleshootin
 - [Verification record](docs/VERIFICATION.md): automated and local validation evidence.
 - [Security and release review](docs/RELEASE_REVIEW.md): history review, dependency checks and disposable TLS fixtures.
 
+## Quantum Readiness Assessment
+
+`qra` observes direct TLS on an explicitly authorized host and port. Python
+records verified leaf certificate evidence. Optional OpenSSL adds certificate
+algorithm details and authenticated TLS 1.3 group observations.
+
+```sh
+netops qra --host localhost --port 8443 --ca-file lab-ca.pem --openssl --json
+netops qra --host localhost --port 8443 --ca-file lab-ca.pem --hybrid --hybrid-only --json
+netops qra --inventory inventory.json --json
+```
+
+`--hybrid` defaults to `X25519MLKEM768`, offered alongside `X25519`.
+`--hybrid-only` adds a second, constrained offer per eligible address.
+`--openssl` alone inspects the certificate captured by Python offline. Use the
+same explicit CA bundle for both backends in a lab. Their default trust stores
+can differ. The assessment records local capability gaps and per-address outcomes.
+The negotiated TLS group and the certificate signature are independent findings.
+The optional handshake records authentication and the negotiated group from
+the same OpenSSL session. The baseline fingerprint belongs to the Python session.
+
+The inventory format is `{"schema_version":1,"endpoints":[{"host":"localhost","port":8443}]}`.
+Optional endpoint fields are `asset_id`, `owner`, `termination_point`,
+`authorization_reference`, `dependencies`, `sensitivity`, `criticality`,
+`confidentiality_lifetime` and `vendor_build`. Inventory-only runs use no network.
+An active run always takes its target from explicit command-line arguments.
+
+QRA JSON uses `report_type: quantum_readiness` and schema version 1, with the
+existing TLS connectivity report nested under `connectivity`. Exit codes are
+0 for a produced report (including incomplete evidence), 1 for operational
+errors before reporting, and 2 for invalid arguments or inventory format.
+See the [audit, evidence rules and M5 lab plan](docs/M4_QUANTUM_READINESS_PLAN.md).
+
 ## Supported scope
 
 The toolkit reports DNS resolution, TCP connectivity and optional direct TLS validation. HTTP, STARTTLS and certificate revocation checks are outside its scope. Windows and Linux are covered by CI; macOS execution and IPv6 TLS integration are outside the current test matrix. DNS and trust-store loading follow the host environment's timing and configuration.

@@ -161,6 +161,28 @@ readiness score or a compliance verdict from endpoint observations.
   approval for live portfolio changes after validating the claims against the
   merged release or completed lab, as applicable.
 
+### M4 implementation and review notes
+
+- The active assessment takes one explicitly selected hostname or IP address
+  and port. It preserves the existing eight-address budget. OpenSSL only
+  repeats handshakes against numeric addresses for which Python authenticated
+  the same service identity. The inventory-only path performs no DNS or TLS.
+- OpenSSL executes directly from an absolute path. Its subprocess has a
+  deadline, bounded diagnostics, no shell and no TLS application output in the
+  parser input. Per-process configuration avoids external OpenSSL provider and
+  key log overrides. Both backends require certificate and identity validation.
+- QRA captures certificate algorithm evidence from the Python leaf DER. Optional
+  OpenSSL handshakes record group and authentication evidence from their own
+  sessions. Brief OpenSSL diagnostics cannot bind those sessions to the Python
+  leaf fingerprint. Python 3.13 and newer report presented-chain and verified
+  path fingerprints where available. Algorithm evidence remains leaf-scoped.
+- Local release checks use OpenSSL 3.5.9 and loopback trust fixtures. The dedicated
+  CI job uses the Ubuntu 26.04 OpenSSL package and logs its version. The base CI
+  matrix keeps testing the QRA path without an external executable. Example
+  hybrid outcomes include authenticated hybrid selection, authenticated classical
+  fallback, failure of a hybrid-only offer against a classical-only server, and
+  failed identity verification. M5 interoperability and benchmarks are separate.
+
 ## M5 Controlled TLS migration lab
 
 Use an isolated loopback or private lab network with explicit targets, an

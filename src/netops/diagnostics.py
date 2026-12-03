@@ -25,6 +25,7 @@ _HOST_LABEL = re.compile(r"^[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?$")
 # socket.getaddrinfo-compatible signature. Connectors receive an addrinfo tuple.
 Resolver = Callable[..., list[tuple[Any, ...]]]
 Connector = Callable[[tuple[Any, ...], float], dict[str, Any]]
+TLSObserver = Callable[[ssl.SSLSocket, tuple[Any, ...]], None]
 
 
 def validate_target(host: str, port: int, timeout: float) -> None:
@@ -46,6 +47,7 @@ def validate_target(host: str, port: int, timeout: float) -> None:
 def _attempt(
     info: tuple[Any, ...], timeout: float, *,
     server_hostname: str | None = None, tls_context: ssl.SSLContext | None = None,
+    tls_observer: TLSObserver | None = None,
 ) -> dict[str, Any]:
     """Try one TCP connection and classify only directly observed socket results."""
     family, socktype, proto, _, sockaddr = info
@@ -60,7 +62,13 @@ def _attempt(
             connection.connect(sockaddr)
             tcp_elapsed = (perf_counter() - started) * 1000
             if tls_context is not None:
-                tls_result = handshake(connection, tls_context, server_hostname)
+                if tls_observer is None:
+                    tls_result = handshake(connection, tls_context, server_hostname)
+                else:
+                    tls_result = handshake(
+                        connection, tls_context, server_hostname,
+                        observer=lambda secured: tls_observer(secured, sockaddr),
+                    )
     except ConnectionRefusedError as exc:
         outcome, error_code = "refused", exc.errno
     except TimeoutError as exc:
@@ -143,6 +151,7 @@ def probe(
     connector: Connector | None = None,
     tls: bool = False,
     tls_context: ssl.SSLContext | None = None,
+    _tls_observer: TLSObserver | None = None,
 ) -> dict[str, Any]:
     """Resolve one host and try up to MAX_ADDRESSES distinct addresses in order.
 
@@ -161,7 +170,10 @@ def probe(
     resolver = resolver if resolver is not None else socket.getaddrinfo
     if connector is None:
         if tls:
-            connector = lambda info, limit: _attempt(info, limit, server_hostname=server_hostname, tls_context=tls_context)
+            connector = lambda info, limit: _attempt(
+                info, limit, server_hostname=server_hostname, tls_context=tls_context,
+                tls_observer=_tls_observer,
+            )
         else:
             connector = _attempt
     started = perf_counter()
@@ -185,7 +197,7 @@ def probe(
         family, socktype, proto, _, sockaddr = record
         if family not in _FAMILY_NAMES:
             continue
-        key = (family, sockaddr[0])
+        key = (family, sockaddr[0], sockaddr[3] if _tls_observer and family == socket.AF_INET6 else None)
         if key not in seen:
             seen.add(key)
             distinct.append((family, socktype, proto, "", sockaddr))

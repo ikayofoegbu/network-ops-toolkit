@@ -4,9 +4,12 @@ from __future__ import annotations
 
 import argparse
 import json
+from pathlib import Path
 from typing import Any, Sequence
 
+from . import qra
 from .diagnostics import demo_report, probe
+from .qra_openssl import DEFAULT_GROUP, HYBRID_GROUPS
 
 
 def format_text(report: dict[str, Any]) -> str:
@@ -71,8 +74,42 @@ def main(argv: Sequence[str] | None = None) -> int:
     command.add_argument("--tls", action="store_true", help="Validate a direct TLS handshake and certificate on the same TCP connection")
     demo = subs.add_parser("demo", help="Print deterministic synthetic output without network activity")
     demo.add_argument("--json", action="store_true", help="Machine-readable JSON output")
+    assessment = subs.add_parser("qra", help="Assess one authorized TLS target or read a local inventory")
+    assessment.add_argument("--host", help="Explicitly authorized hostname or IP address")
+    assessment.add_argument("--port", type=positive_port, help="TCP port of the authorized TLS service")
+    assessment.add_argument("--timeout", type=bounded_timeout, default=2.0)
+    assessment.add_argument("--inventory", type=Path, help="Read a local JSON inventory without dialing its entries")
+    assessment.add_argument("--openssl", action="store_true", help="Use system OpenSSL for certificate algorithm details")
+    assessment.add_argument("--hybrid", nargs="?", const=DEFAULT_GROUP, choices=HYBRID_GROUPS,
+                            help="Try an OpenSSL TLS 1.3 comparison offer using this hybrid group")
+    assessment.add_argument("--hybrid-only", action="store_true", help="Also try an offer restricted to the hybrid group")
+    assessment.add_argument("--ca-file", type=Path, help="Use an explicit PEM trust bundle for this invocation")
+    assessment.add_argument("--json", action="store_true", help="Machine-readable JSON output")
 
     args = parser.parse_args(argv)
+    if args.command == "qra":
+        if (args.host is None) != (args.port is None) or (args.host is None and args.inventory is None):
+            assessment.error("provide both --host and --port, or use --inventory for offline inspection")
+        if args.hybrid_only and not args.hybrid:
+            assessment.error("--hybrid-only requires --hybrid")
+        if args.host is None and (args.openssl or args.hybrid or args.ca_file):
+            assessment.error("TLS backend options require --host and --port")
+        try:
+            inventory = qra.load_inventory(args.inventory) if args.inventory else []
+            if args.host is None:
+                report = qra.new_report(inventory)
+            else:
+                report = qra.assess(
+                    args.host, args.port, args.timeout, inventory, use_openssl=args.openssl,
+                    hybrid_group=args.hybrid, hybrid_only=args.hybrid_only,
+                    ca_file=args.ca_file.resolve() if args.ca_file else None,
+                )
+        except ValueError as exc:
+            assessment.error(str(exc))
+        except OSError:
+            parser.exit(1, "netops qra: unable to read the inventory or initialize TLS trust\n")
+        print(json.dumps(report, indent=2) if args.json else qra.format_text(report))
+        return 0
     if args.command == "demo":
         report = demo_report()
     else:
