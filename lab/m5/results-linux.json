@@ -1,0 +1,940 @@
+{
+  "report_type": "hybrid_tls_migration_lab",
+  "schema_version": 1,
+  "platform": "Linux x86_64",
+  "go": "go1.26.10",
+  "openssl": "OpenSSL 3.5.9 29 Sep 2026 (Library: OpenSSL 3.5.9 29 Sep 2026)",
+  "python": "3.12.16",
+  "warmups_per_client_profile": 5,
+  "samples_per_client_profile": 30,
+  "benchmark_stack": "Go client to OpenSSL server on 127.0.0.1; TLS 1.3; TCP connect excluded",
+  "byte_scope": "TLS bytes transferred by the client during Handshake; TCP/IP and close excluded",
+  "stages": {
+    "classical_baseline": {
+      "qra": {
+        "report_type": "quantum_readiness",
+        "schema_version": 1,
+        "observed_at": "2026-12-03T17:59:58.480270+00:00",
+        "inventory": [],
+        "connectivity": {
+          "schema_version": 2,
+          "target": {
+            "host": "127.0.0.1",
+            "port": 34237,
+            "timeout_per_phase_seconds": 2.0
+          },
+          "dns": {
+            "status": "resolved",
+            "addresses": [
+              {
+                "address": "127.0.0.1",
+                "family": "IPv4"
+              }
+            ]
+          },
+          "tcp": {
+            "status": "connected",
+            "attempts": [
+              {
+                "address": "127.0.0.1",
+                "family": "IPv4",
+                "outcome": "connected",
+                "elapsed_ms": 0.32,
+                "tls": {
+                  "status": "validated",
+                  "protocol": "TLSv1.3",
+                  "cipher": "TLS_AES_128_GCM_SHA256",
+                  "elapsed_ms": 2.03
+                }
+              }
+            ],
+            "skipped_addresses": 0
+          },
+          "assessment": {
+            "classification": "tls_validated",
+            "interpretation": "At least one TLS handshake passed certificate and hostname validation using the configured trust store. Application health was not tested.",
+            "next_checks": [
+              "If the application still fails, check its application-layer responses."
+            ]
+          },
+          "duration_ms": 4.4,
+          "tls": {
+            "status": "validated",
+            "server_hostname": "127.0.0.1",
+            "certificate_verification": "required"
+          }
+        },
+        "capabilities": {
+          "openssl": {
+            "status": "available",
+            "version": "OpenSSL 3.5.9 29 Sep 2026 (Library: OpenSSL 3.5.9 29 Sep 2026)",
+            "groups": [
+              "secp256r1",
+              "secp384r1",
+              "secp521r1",
+              "x25519",
+              "x448",
+              "brainpoolP256r1tls13",
+              "brainpoolP384r1tls13",
+              "brainpoolP512r1tls13",
+              "ffdhe2048",
+              "ffdhe3072",
+              "ffdhe4096",
+              "ffdhe6144",
+              "ffdhe8192",
+              "MLKEM512",
+              "MLKEM768",
+              "MLKEM1024",
+              "SecP256r1MLKEM768",
+              "X25519MLKEM768",
+              "SecP384r1MLKEM1024"
+            ],
+            "group_listing": "available",
+            "hybrid_probe_options": "available"
+          }
+        },
+        "observations": [
+          {
+            "address": "127.0.0.1",
+            "scope_id": 0,
+            "tls_identity": "127.0.0.1",
+            "protocol": "TLSv1.3",
+            "cipher": "TLS_AES_128_GCM_SHA256",
+            "certificate_verified": true,
+            "leaf": {
+              "sha256_der": "7760cd6d0850d7e8a4258a53020abe22926fe215307d11c3d239161b28595dff",
+              "not_before": "Dec  3 17:59:58 2026 GMT",
+              "not_after": "Dec  5 17:59:58 2026 GMT",
+              "algorithms": {
+                "status": "observed",
+                "public_key_algorithm": "id-ecPublicKey",
+                "certificate_signature_algorithm": "ecdsa-with-SHA256",
+                "public_key_bits": 256,
+                "named_curve": "prime256v1"
+              }
+            },
+            "certificate_coverage": "verified_leaf",
+            "negotiated_group": null,
+            "mode": "baseline",
+            "backend": "python_ssl",
+            "backend_version": "OpenSSL 3.5.9 29 Sep 2026",
+            "trust_source": "explicit_ca_file",
+            "status": "authenticated",
+            "id": "tls-1"
+          },
+          {
+            "offered_groups": [
+              "X25519MLKEM768",
+              "X25519"
+            ],
+            "negotiated_group": "X25519",
+            "certificate_verified": true,
+            "protocol": "TLSv1.3",
+            "cipher": "TLS_AES_128_GCM_SHA256",
+            "handshake_signature": "ecdsa_secp256r1_sha256",
+            "status": "classical_observed",
+            "address": "127.0.0.1",
+            "scope_id": 0,
+            "tls_identity": "127.0.0.1",
+            "mode": "comparison",
+            "backend": "openssl_cli",
+            "backend_version": "OpenSSL 3.5.9 29 Sep 2026 (Library: OpenSSL 3.5.9 29 Sep 2026)",
+            "trust_source": "explicit_ca_file",
+            "id": "tls-2"
+          },
+          {
+            "offered_groups": [
+              "X25519MLKEM768"
+            ],
+            "negotiated_group": null,
+            "certificate_verified": null,
+            "status": "failed",
+            "reason": "failed",
+            "address": "127.0.0.1",
+            "scope_id": 0,
+            "tls_identity": "127.0.0.1",
+            "mode": "hybrid_only",
+            "backend": "openssl_cli",
+            "backend_version": "OpenSSL 3.5.9 29 Sep 2026 (Library: OpenSSL 3.5.9 29 Sep 2026)",
+            "trust_source": "explicit_ca_file",
+            "id": "tls-3"
+          }
+        ],
+        "findings": [
+          {
+            "rule_id": "classical_certificate_key",
+            "observation_ids": [
+              "tls-1"
+            ],
+            "confidence": "observed",
+            "action": "Inventory issuing CA, trust stores and client dependencies before changing certificate authentication."
+          },
+          {
+            "rule_id": "classical_key_exchange",
+            "observation_ids": [
+              "tls-2"
+            ],
+            "confidence": "observed",
+            "action": "A hybrid group was offered. Review the tested TLS policy and prioritize long-lived confidential traffic."
+          },
+          {
+            "rule_id": "hybrid_evidence_incomplete",
+            "observation_ids": [
+              "tls-3"
+            ],
+            "confidence": "limited",
+            "action": "Review the recorded capability or handshake reason and repeat under a controlled profile."
+          }
+        ],
+        "limitations": [
+          "Direct TLS evidence covers the tested address, identity and client profile.",
+          "Upstream TLS, other protocols, stored data and private keys are outside scope.",
+          "Inventory metadata is operator-supplied. No fleet-wide readiness or compliance assessment is made.",
+          "OpenSSL brief handshake output does not identify the leaf fingerprint for follow-up sessions."
+        ]
+      },
+      "go_server_connections_in_qra_order": [
+        {
+          "ok": true,
+          "group": "X25519",
+          "cipher": "TLS_AES_128_GCM_SHA256",
+          "resumed": false,
+          "hello_retry_request": false
+        },
+        {
+          "ok": true,
+          "group": "X25519",
+          "cipher": "TLS_AES_128_GCM_SHA256",
+          "resumed": false,
+          "hello_retry_request": true
+        },
+        {
+          "ok": false,
+          "resumed": false,
+          "hello_retry_request": false,
+          "error": "tls: no key exchanges supported by both client and server"
+        }
+      ],
+      "go_client_to_openssl": {
+        "classical_client": {
+          "attempts": 30,
+          "failed": 0,
+          "failure_rate": 0.0,
+          "group": "X25519",
+          "cipher": "TLS_AES_128_GCM_SHA256",
+          "p50_ms": 0.657688,
+          "p95_ms": 0.843013,
+          "client_tls_bytes_p50": 287.0,
+          "server_tls_bytes_p50": 824.0,
+          "hello_retry_requests": 0
+        },
+        "hybrid_client": {
+          "attempts": 30,
+          "failed": 30,
+          "failure_rate": 1.0,
+          "observed_errors": [
+            "remote error: tls: handshake failure"
+          ]
+        }
+      }
+    },
+    "dual_rollout": {
+      "qra": {
+        "report_type": "quantum_readiness",
+        "schema_version": 1,
+        "observed_at": "2026-12-03T17:59:58.712251+00:00",
+        "inventory": [],
+        "connectivity": {
+          "schema_version": 2,
+          "target": {
+            "host": "127.0.0.1",
+            "port": 37897,
+            "timeout_per_phase_seconds": 2.0
+          },
+          "dns": {
+            "status": "resolved",
+            "addresses": [
+              {
+                "address": "127.0.0.1",
+                "family": "IPv4"
+              }
+            ]
+          },
+          "tcp": {
+            "status": "connected",
+            "attempts": [
+              {
+                "address": "127.0.0.1",
+                "family": "IPv4",
+                "outcome": "connected",
+                "elapsed_ms": 0.14,
+                "tls": {
+                  "status": "validated",
+                  "protocol": "TLSv1.3",
+                  "cipher": "TLS_AES_128_GCM_SHA256",
+                  "elapsed_ms": 1.99
+                }
+              }
+            ],
+            "skipped_addresses": 0
+          },
+          "assessment": {
+            "classification": "tls_validated",
+            "interpretation": "At least one TLS handshake passed certificate and hostname validation using the configured trust store. Application health was not tested.",
+            "next_checks": [
+              "If the application still fails, check its application-layer responses."
+            ]
+          },
+          "duration_ms": 3.46,
+          "tls": {
+            "status": "validated",
+            "server_hostname": "127.0.0.1",
+            "certificate_verification": "required"
+          }
+        },
+        "capabilities": {
+          "openssl": {
+            "status": "available",
+            "version": "OpenSSL 3.5.9 29 Sep 2026 (Library: OpenSSL 3.5.9 29 Sep 2026)",
+            "groups": [
+              "secp256r1",
+              "secp384r1",
+              "secp521r1",
+              "x25519",
+              "x448",
+              "brainpoolP256r1tls13",
+              "brainpoolP384r1tls13",
+              "brainpoolP512r1tls13",
+              "ffdhe2048",
+              "ffdhe3072",
+              "ffdhe4096",
+              "ffdhe6144",
+              "ffdhe8192",
+              "MLKEM512",
+              "MLKEM768",
+              "MLKEM1024",
+              "SecP256r1MLKEM768",
+              "X25519MLKEM768",
+              "SecP384r1MLKEM1024"
+            ],
+            "group_listing": "available",
+            "hybrid_probe_options": "available"
+          }
+        },
+        "observations": [
+          {
+            "address": "127.0.0.1",
+            "scope_id": 0,
+            "tls_identity": "127.0.0.1",
+            "protocol": "TLSv1.3",
+            "cipher": "TLS_AES_128_GCM_SHA256",
+            "certificate_verified": true,
+            "leaf": {
+              "sha256_der": "7760cd6d0850d7e8a4258a53020abe22926fe215307d11c3d239161b28595dff",
+              "not_before": "Dec  3 17:59:58 2026 GMT",
+              "not_after": "Dec  5 17:59:58 2026 GMT",
+              "algorithms": {
+                "status": "observed",
+                "public_key_algorithm": "id-ecPublicKey",
+                "certificate_signature_algorithm": "ecdsa-with-SHA256",
+                "public_key_bits": 256,
+                "named_curve": "prime256v1"
+              }
+            },
+            "certificate_coverage": "verified_leaf",
+            "negotiated_group": null,
+            "mode": "baseline",
+            "backend": "python_ssl",
+            "backend_version": "OpenSSL 3.5.9 29 Sep 2026",
+            "trust_source": "explicit_ca_file",
+            "status": "authenticated",
+            "id": "tls-1"
+          },
+          {
+            "offered_groups": [
+              "X25519MLKEM768",
+              "X25519"
+            ],
+            "negotiated_group": "X25519MLKEM768",
+            "certificate_verified": true,
+            "protocol": "TLSv1.3",
+            "cipher": "TLS_AES_128_GCM_SHA256",
+            "handshake_signature": "ecdsa_secp256r1_sha256",
+            "status": "hybrid_verified",
+            "group_id": 4588,
+            "address": "127.0.0.1",
+            "scope_id": 0,
+            "tls_identity": "127.0.0.1",
+            "mode": "comparison",
+            "backend": "openssl_cli",
+            "backend_version": "OpenSSL 3.5.9 29 Sep 2026 (Library: OpenSSL 3.5.9 29 Sep 2026)",
+            "trust_source": "explicit_ca_file",
+            "id": "tls-2"
+          },
+          {
+            "offered_groups": [
+              "X25519MLKEM768"
+            ],
+            "negotiated_group": "X25519MLKEM768",
+            "certificate_verified": true,
+            "protocol": "TLSv1.3",
+            "cipher": "TLS_AES_128_GCM_SHA256",
+            "handshake_signature": "ecdsa_secp256r1_sha256",
+            "status": "hybrid_verified",
+            "group_id": 4588,
+            "address": "127.0.0.1",
+            "scope_id": 0,
+            "tls_identity": "127.0.0.1",
+            "mode": "hybrid_only",
+            "backend": "openssl_cli",
+            "backend_version": "OpenSSL 3.5.9 29 Sep 2026 (Library: OpenSSL 3.5.9 29 Sep 2026)",
+            "trust_source": "explicit_ca_file",
+            "id": "tls-3"
+          }
+        ],
+        "findings": [
+          {
+            "rule_id": "classical_certificate_key",
+            "observation_ids": [
+              "tls-1"
+            ],
+            "confidence": "observed",
+            "action": "Inventory issuing CA, trust stores and client dependencies before changing certificate authentication."
+          },
+          {
+            "rule_id": "hybrid_verified",
+            "observation_ids": [
+              "tls-2"
+            ],
+            "confidence": "observed",
+            "action": "Record the tested TLS termination point and assess authentication and upstream hops separately."
+          },
+          {
+            "rule_id": "hybrid_verified",
+            "observation_ids": [
+              "tls-3"
+            ],
+            "confidence": "observed",
+            "action": "Record the tested TLS termination point and assess authentication and upstream hops separately."
+          }
+        ],
+        "limitations": [
+          "Direct TLS evidence covers the tested address, identity and client profile.",
+          "Upstream TLS, other protocols, stored data and private keys are outside scope.",
+          "Inventory metadata is operator-supplied. No fleet-wide readiness or compliance assessment is made.",
+          "OpenSSL brief handshake output does not identify the leaf fingerprint for follow-up sessions."
+        ]
+      },
+      "go_server_connections_in_qra_order": [
+        {
+          "ok": true,
+          "group": "X25519MLKEM768",
+          "cipher": "TLS_AES_128_GCM_SHA256",
+          "resumed": false,
+          "hello_retry_request": false
+        },
+        {
+          "ok": true,
+          "group": "X25519MLKEM768",
+          "cipher": "TLS_AES_128_GCM_SHA256",
+          "resumed": false,
+          "hello_retry_request": false
+        },
+        {
+          "ok": true,
+          "group": "X25519MLKEM768",
+          "cipher": "TLS_AES_128_GCM_SHA256",
+          "resumed": false,
+          "hello_retry_request": false
+        }
+      ],
+      "go_client_to_openssl": {
+        "classical_client": {
+          "attempts": 30,
+          "failed": 0,
+          "failure_rate": 0.0,
+          "group": "X25519",
+          "cipher": "TLS_AES_128_GCM_SHA256",
+          "p50_ms": 0.663898,
+          "p95_ms": 1.040361,
+          "client_tls_bytes_p50": 287.0,
+          "server_tls_bytes_p50": 834.0,
+          "hello_retry_requests": 0
+        },
+        "hybrid_client": {
+          "attempts": 30,
+          "failed": 0,
+          "failure_rate": 0.0,
+          "group": "X25519MLKEM768",
+          "cipher": "TLS_AES_128_GCM_SHA256",
+          "p50_ms": 0.913854,
+          "p95_ms": 1.867195,
+          "client_tls_bytes_p50": 1471.0,
+          "server_tls_bytes_p50": 1912.0,
+          "hello_retry_requests": 0
+        }
+      }
+    },
+    "hybrid_enforcement": {
+      "qra": {
+        "report_type": "quantum_readiness",
+        "schema_version": 1,
+        "observed_at": "2026-12-03T17:59:58.944943+00:00",
+        "inventory": [],
+        "connectivity": {
+          "schema_version": 2,
+          "target": {
+            "host": "127.0.0.1",
+            "port": 36955,
+            "timeout_per_phase_seconds": 2.0
+          },
+          "dns": {
+            "status": "resolved",
+            "addresses": [
+              {
+                "address": "127.0.0.1",
+                "family": "IPv4"
+              }
+            ]
+          },
+          "tcp": {
+            "status": "connected",
+            "attempts": [
+              {
+                "address": "127.0.0.1",
+                "family": "IPv4",
+                "outcome": "connected",
+                "elapsed_ms": 0.1,
+                "tls": {
+                  "status": "validated",
+                  "protocol": "TLSv1.3",
+                  "cipher": "TLS_AES_128_GCM_SHA256",
+                  "elapsed_ms": 1.65
+                }
+              }
+            ],
+            "skipped_addresses": 0
+          },
+          "assessment": {
+            "classification": "tls_validated",
+            "interpretation": "At least one TLS handshake passed certificate and hostname validation using the configured trust store. Application health was not tested.",
+            "next_checks": [
+              "If the application still fails, check its application-layer responses."
+            ]
+          },
+          "duration_ms": 2.74,
+          "tls": {
+            "status": "validated",
+            "server_hostname": "127.0.0.1",
+            "certificate_verification": "required"
+          }
+        },
+        "capabilities": {
+          "openssl": {
+            "status": "available",
+            "version": "OpenSSL 3.5.9 29 Sep 2026 (Library: OpenSSL 3.5.9 29 Sep 2026)",
+            "groups": [
+              "secp256r1",
+              "secp384r1",
+              "secp521r1",
+              "x25519",
+              "x448",
+              "brainpoolP256r1tls13",
+              "brainpoolP384r1tls13",
+              "brainpoolP512r1tls13",
+              "ffdhe2048",
+              "ffdhe3072",
+              "ffdhe4096",
+              "ffdhe6144",
+              "ffdhe8192",
+              "MLKEM512",
+              "MLKEM768",
+              "MLKEM1024",
+              "SecP256r1MLKEM768",
+              "X25519MLKEM768",
+              "SecP384r1MLKEM1024"
+            ],
+            "group_listing": "available",
+            "hybrid_probe_options": "available"
+          }
+        },
+        "observations": [
+          {
+            "address": "127.0.0.1",
+            "scope_id": 0,
+            "tls_identity": "127.0.0.1",
+            "protocol": "TLSv1.3",
+            "cipher": "TLS_AES_128_GCM_SHA256",
+            "certificate_verified": true,
+            "leaf": {
+              "sha256_der": "7760cd6d0850d7e8a4258a53020abe22926fe215307d11c3d239161b28595dff",
+              "not_before": "Dec  3 17:59:58 2026 GMT",
+              "not_after": "Dec  5 17:59:58 2026 GMT",
+              "algorithms": {
+                "status": "observed",
+                "public_key_algorithm": "id-ecPublicKey",
+                "certificate_signature_algorithm": "ecdsa-with-SHA256",
+                "public_key_bits": 256,
+                "named_curve": "prime256v1"
+              }
+            },
+            "certificate_coverage": "verified_leaf",
+            "negotiated_group": null,
+            "mode": "baseline",
+            "backend": "python_ssl",
+            "backend_version": "OpenSSL 3.5.9 29 Sep 2026",
+            "trust_source": "explicit_ca_file",
+            "status": "authenticated",
+            "id": "tls-1"
+          },
+          {
+            "offered_groups": [
+              "X25519MLKEM768",
+              "X25519"
+            ],
+            "negotiated_group": "X25519MLKEM768",
+            "certificate_verified": true,
+            "protocol": "TLSv1.3",
+            "cipher": "TLS_AES_128_GCM_SHA256",
+            "handshake_signature": "ecdsa_secp256r1_sha256",
+            "status": "hybrid_verified",
+            "group_id": 4588,
+            "address": "127.0.0.1",
+            "scope_id": 0,
+            "tls_identity": "127.0.0.1",
+            "mode": "comparison",
+            "backend": "openssl_cli",
+            "backend_version": "OpenSSL 3.5.9 29 Sep 2026 (Library: OpenSSL 3.5.9 29 Sep 2026)",
+            "trust_source": "explicit_ca_file",
+            "id": "tls-2"
+          },
+          {
+            "offered_groups": [
+              "X25519MLKEM768"
+            ],
+            "negotiated_group": "X25519MLKEM768",
+            "certificate_verified": true,
+            "protocol": "TLSv1.3",
+            "cipher": "TLS_AES_128_GCM_SHA256",
+            "handshake_signature": "ecdsa_secp256r1_sha256",
+            "status": "hybrid_verified",
+            "group_id": 4588,
+            "address": "127.0.0.1",
+            "scope_id": 0,
+            "tls_identity": "127.0.0.1",
+            "mode": "hybrid_only",
+            "backend": "openssl_cli",
+            "backend_version": "OpenSSL 3.5.9 29 Sep 2026 (Library: OpenSSL 3.5.9 29 Sep 2026)",
+            "trust_source": "explicit_ca_file",
+            "id": "tls-3"
+          }
+        ],
+        "findings": [
+          {
+            "rule_id": "classical_certificate_key",
+            "observation_ids": [
+              "tls-1"
+            ],
+            "confidence": "observed",
+            "action": "Inventory issuing CA, trust stores and client dependencies before changing certificate authentication."
+          },
+          {
+            "rule_id": "hybrid_verified",
+            "observation_ids": [
+              "tls-2"
+            ],
+            "confidence": "observed",
+            "action": "Record the tested TLS termination point and assess authentication and upstream hops separately."
+          },
+          {
+            "rule_id": "hybrid_verified",
+            "observation_ids": [
+              "tls-3"
+            ],
+            "confidence": "observed",
+            "action": "Record the tested TLS termination point and assess authentication and upstream hops separately."
+          }
+        ],
+        "limitations": [
+          "Direct TLS evidence covers the tested address, identity and client profile.",
+          "Upstream TLS, other protocols, stored data and private keys are outside scope.",
+          "Inventory metadata is operator-supplied. No fleet-wide readiness or compliance assessment is made.",
+          "OpenSSL brief handshake output does not identify the leaf fingerprint for follow-up sessions."
+        ]
+      },
+      "go_server_connections_in_qra_order": [
+        {
+          "ok": true,
+          "group": "X25519MLKEM768",
+          "cipher": "TLS_AES_128_GCM_SHA256",
+          "resumed": false,
+          "hello_retry_request": false
+        },
+        {
+          "ok": true,
+          "group": "X25519MLKEM768",
+          "cipher": "TLS_AES_128_GCM_SHA256",
+          "resumed": false,
+          "hello_retry_request": false
+        },
+        {
+          "ok": true,
+          "group": "X25519MLKEM768",
+          "cipher": "TLS_AES_128_GCM_SHA256",
+          "resumed": false,
+          "hello_retry_request": false
+        }
+      ],
+      "go_client_to_openssl": {
+        "classical_client": {
+          "attempts": 30,
+          "failed": 30,
+          "failure_rate": 1.0,
+          "observed_errors": [
+            "remote error: tls: handshake failure"
+          ]
+        },
+        "hybrid_client": {
+          "attempts": 30,
+          "failed": 0,
+          "failure_rate": 0.0,
+          "group": "X25519MLKEM768",
+          "cipher": "TLS_AES_128_GCM_SHA256",
+          "p50_ms": 0.880594,
+          "p95_ms": 1.222662,
+          "client_tls_bytes_p50": 1471.0,
+          "server_tls_bytes_p50": 1912.0,
+          "hello_retry_requests": 0
+        }
+      }
+    },
+    "classical_rollback": {
+      "qra": {
+        "report_type": "quantum_readiness",
+        "schema_version": 1,
+        "observed_at": "2026-12-03T17:59:59.150999+00:00",
+        "inventory": [],
+        "connectivity": {
+          "schema_version": 2,
+          "target": {
+            "host": "127.0.0.1",
+            "port": 40659,
+            "timeout_per_phase_seconds": 2.0
+          },
+          "dns": {
+            "status": "resolved",
+            "addresses": [
+              {
+                "address": "127.0.0.1",
+                "family": "IPv4"
+              }
+            ]
+          },
+          "tcp": {
+            "status": "connected",
+            "attempts": [
+              {
+                "address": "127.0.0.1",
+                "family": "IPv4",
+                "outcome": "connected",
+                "elapsed_ms": 0.12,
+                "tls": {
+                  "status": "validated",
+                  "protocol": "TLSv1.3",
+                  "cipher": "TLS_AES_128_GCM_SHA256",
+                  "elapsed_ms": 1.71
+                }
+              }
+            ],
+            "skipped_addresses": 0
+          },
+          "assessment": {
+            "classification": "tls_validated",
+            "interpretation": "At least one TLS handshake passed certificate and hostname validation using the configured trust store. Application health was not tested.",
+            "next_checks": [
+              "If the application still fails, check its application-layer responses."
+            ]
+          },
+          "duration_ms": 2.85,
+          "tls": {
+            "status": "validated",
+            "server_hostname": "127.0.0.1",
+            "certificate_verification": "required"
+          }
+        },
+        "capabilities": {
+          "openssl": {
+            "status": "available",
+            "version": "OpenSSL 3.5.9 29 Sep 2026 (Library: OpenSSL 3.5.9 29 Sep 2026)",
+            "groups": [
+              "secp256r1",
+              "secp384r1",
+              "secp521r1",
+              "x25519",
+              "x448",
+              "brainpoolP256r1tls13",
+              "brainpoolP384r1tls13",
+              "brainpoolP512r1tls13",
+              "ffdhe2048",
+              "ffdhe3072",
+              "ffdhe4096",
+              "ffdhe6144",
+              "ffdhe8192",
+              "MLKEM512",
+              "MLKEM768",
+              "MLKEM1024",
+              "SecP256r1MLKEM768",
+              "X25519MLKEM768",
+              "SecP384r1MLKEM1024"
+            ],
+            "group_listing": "available",
+            "hybrid_probe_options": "available"
+          }
+        },
+        "observations": [
+          {
+            "address": "127.0.0.1",
+            "scope_id": 0,
+            "tls_identity": "127.0.0.1",
+            "protocol": "TLSv1.3",
+            "cipher": "TLS_AES_128_GCM_SHA256",
+            "certificate_verified": true,
+            "leaf": {
+              "sha256_der": "7760cd6d0850d7e8a4258a53020abe22926fe215307d11c3d239161b28595dff",
+              "not_before": "Dec  3 17:59:58 2026 GMT",
+              "not_after": "Dec  5 17:59:58 2026 GMT",
+              "algorithms": {
+                "status": "observed",
+                "public_key_algorithm": "id-ecPublicKey",
+                "certificate_signature_algorithm": "ecdsa-with-SHA256",
+                "public_key_bits": 256,
+                "named_curve": "prime256v1"
+              }
+            },
+            "certificate_coverage": "verified_leaf",
+            "negotiated_group": null,
+            "mode": "baseline",
+            "backend": "python_ssl",
+            "backend_version": "OpenSSL 3.5.9 29 Sep 2026",
+            "trust_source": "explicit_ca_file",
+            "status": "authenticated",
+            "id": "tls-1"
+          },
+          {
+            "offered_groups": [
+              "X25519MLKEM768",
+              "X25519"
+            ],
+            "negotiated_group": "X25519",
+            "certificate_verified": true,
+            "protocol": "TLSv1.3",
+            "cipher": "TLS_AES_128_GCM_SHA256",
+            "handshake_signature": "ecdsa_secp256r1_sha256",
+            "status": "classical_observed",
+            "address": "127.0.0.1",
+            "scope_id": 0,
+            "tls_identity": "127.0.0.1",
+            "mode": "comparison",
+            "backend": "openssl_cli",
+            "backend_version": "OpenSSL 3.5.9 29 Sep 2026 (Library: OpenSSL 3.5.9 29 Sep 2026)",
+            "trust_source": "explicit_ca_file",
+            "id": "tls-2"
+          },
+          {
+            "offered_groups": [
+              "X25519MLKEM768"
+            ],
+            "negotiated_group": null,
+            "certificate_verified": null,
+            "status": "failed",
+            "reason": "failed",
+            "address": "127.0.0.1",
+            "scope_id": 0,
+            "tls_identity": "127.0.0.1",
+            "mode": "hybrid_only",
+            "backend": "openssl_cli",
+            "backend_version": "OpenSSL 3.5.9 29 Sep 2026 (Library: OpenSSL 3.5.9 29 Sep 2026)",
+            "trust_source": "explicit_ca_file",
+            "id": "tls-3"
+          }
+        ],
+        "findings": [
+          {
+            "rule_id": "classical_certificate_key",
+            "observation_ids": [
+              "tls-1"
+            ],
+            "confidence": "observed",
+            "action": "Inventory issuing CA, trust stores and client dependencies before changing certificate authentication."
+          },
+          {
+            "rule_id": "classical_key_exchange",
+            "observation_ids": [
+              "tls-2"
+            ],
+            "confidence": "observed",
+            "action": "A hybrid group was offered. Review the tested TLS policy and prioritize long-lived confidential traffic."
+          },
+          {
+            "rule_id": "hybrid_evidence_incomplete",
+            "observation_ids": [
+              "tls-3"
+            ],
+            "confidence": "limited",
+            "action": "Review the recorded capability or handshake reason and repeat under a controlled profile."
+          }
+        ],
+        "limitations": [
+          "Direct TLS evidence covers the tested address, identity and client profile.",
+          "Upstream TLS, other protocols, stored data and private keys are outside scope.",
+          "Inventory metadata is operator-supplied. No fleet-wide readiness or compliance assessment is made.",
+          "OpenSSL brief handshake output does not identify the leaf fingerprint for follow-up sessions."
+        ]
+      },
+      "go_server_connections_in_qra_order": [
+        {
+          "ok": true,
+          "group": "X25519",
+          "cipher": "TLS_AES_128_GCM_SHA256",
+          "resumed": false,
+          "hello_retry_request": false
+        },
+        {
+          "ok": true,
+          "group": "X25519",
+          "cipher": "TLS_AES_128_GCM_SHA256",
+          "resumed": false,
+          "hello_retry_request": true
+        },
+        {
+          "ok": false,
+          "resumed": false,
+          "hello_retry_request": false,
+          "error": "tls: no key exchanges supported by both client and server"
+        }
+      ],
+      "go_client_to_openssl": {
+        "classical_client": {
+          "attempts": 30,
+          "failed": 0,
+          "failure_rate": 0.0,
+          "group": "X25519",
+          "cipher": "TLS_AES_128_GCM_SHA256",
+          "p50_ms": 0.684176,
+          "p95_ms": 0.950415,
+          "client_tls_bytes_p50": 287.0,
+          "server_tls_bytes_p50": 824.0,
+          "hello_retry_requests": 0
+        },
+        "hybrid_client": {
+          "attempts": 30,
+          "failed": 30,
+          "failure_rate": 1.0,
+          "observed_errors": [
+            "remote error: tls: handshake failure"
+          ]
+        }
+      }
+    }
+  }
+}

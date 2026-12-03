@@ -192,6 +192,10 @@ existing TLS connectivity report nested under `connectivity`. Exit codes are
 errors before reporting, and 2 for invalid arguments or inventory format.
 See the [audit, evidence rules and M5 lab plan](docs/M4_QUANTUM_READINESS_PLAN.md).
 
+The [M5 loopback lab](lab/m5/README.md) uses QRA and an independent Go TLS peer
+to validate classical-to-hybrid migration, classical client compatibility,
+hybrid-only enforcement and rollback.
+
 ## Supported scope
 
 The toolkit reports DNS resolution, TCP connectivity and optional direct TLS validation. HTTP, STARTTLS and certificate revocation checks are outside its scope. Windows and Linux are covered by CI; macOS execution and IPv6 TLS integration are outside the current test matrix. DNS and trust-store loading follow the host environment's timing and configuration.
