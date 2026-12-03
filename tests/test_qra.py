@@ -147,6 +147,8 @@ class OpenSSLLoopbackTests(unittest.TestCase):
                 report = qra.assess("127.0.0.1", port, 2, [], hybrid_group=HYBRID,
                                     hybrid_only=True, ca_file=ca_file)
                 self.assertEqual([item["status"] for item in report["observations"][1:]], expected)
+                self.assertEqual(report["observations"][0]["leaf"]["algorithms"]["public_key_algorithm"],
+                                 "rsaEncryption")
                 rejected = qra_openssl.handshake(
                     executable, "127.0.0.1", port, 0, "wrong.example", ["X25519"], 2, ca_file,
                 )

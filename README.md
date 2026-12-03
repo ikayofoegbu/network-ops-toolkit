@@ -117,7 +117,7 @@ certificate revocation status, or a complete security assessment.
 python -m unittest discover -s tests -v
 ```
 
-The suite contains **58 tests**. Unit tests cover controlled DNS, TCP and TLS outcomes. Integration tests use temporary listeners on `127.0.0.1` for real TCP connections and TLS handshakes, including certificate validation, hostname mismatch, untrusted certificates and handshake timeout. The test CA is loaded into individual SSL contexts.
+The suite contains **68 tests**. Unit tests cover controlled DNS, TCP and TLS outcomes, plus QRA inventory and OpenSSL handling. Integration tests use temporary listeners on `127.0.0.1` and a test CA scoped to the invocation. The dedicated OpenSSL job enables the hybrid loopback test with `NETOPS_REQUIRE_HYBRID=1`.
 
 GitHub Actions tests Python 3.11, 3.12 and 3.13 on Windows and Linux. All six jobs in the [release verification run](https://github.com/ikayofoegbu/network-ops-toolkit/actions/runs/41929088813) passed with 58 tests each. See the [verification record](docs/VERIFICATION.md) for commands, coverage and milestone results.
 
