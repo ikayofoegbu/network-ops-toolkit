@@ -17,6 +17,13 @@ preserved as release history.
 | Report contracts | TCP and synthetic demo use schema 1. TLS opt-in uses schema 2, renames the timeout field to `timeout_per_phase_seconds`, and adds top-level and per-attempt TLS observations. Any validated address can yield `tls_validated`, with failures preserved per address. Contracts are expressed in code, examples and tests. | Keep both legacy outputs and exit codes stable. Use a separate, versioned QRA envelope with per-attempt evidence and explicit coverage. |
 | Automated coverage | 58 tests passed on Linux / Python 3.12.16, including five IPv4 loopback tests. The workflow defines six Ubuntu/Windows jobs across Python 3.11–3.13, with dependency, compilation, and CLI checks. The baseline suite covers refusal, timeout, trust failure, hostname mismatch, mixed addresses, CLI contracts and deterministic fixtures. | Retain the matrix. Add QRA format and parsing regressions plus a pinned OpenSSL loopback job. macOS and IPv6 TLS interoperability are outside demonstrated baseline coverage. |
 
+A local in-process `trace` run reported 92% line coverage for `cli.py`, 94% for
+`diagnostics.py` and 100% for `tls.py`. Branches and worker threads were outside
+that measurement. All six jobs passed on the
+[baseline commit's CI run](https://github.com/ikayofoegbu/network-ops-toolkit/actions/runs/41965195285/jobs).
+GitHub reported `main` as unprotected and returned no repository rulesets.
+The explicit approval gate below applies.
+
 ### OpenSSL feasibility check
 
 The executable and Python both reported OpenSSL 3.5.9. The executable listed
@@ -34,7 +41,10 @@ Both successful sessions used `TLS_AES_256_GCM_SHA384` and reported an RSA-PSS
 handshake signature. This is the acceptance case for keeping the cipher suite,
 handshake signature and negotiated group independent. A generic TLS alert is
 insufficient evidence of peer group policy. These were backend feasibility
-checks. Toolkit integration and cross-platform output parsing remain to be tested.
+checks. An independent loopback check with the same OpenSSL version also
+confirmed that a hybrid offer with an incorrect hostname exited 1 with
+certificate verification error 62. Toolkit integration and cross-platform
+output parsing remain to be tested.
 
 ## Implementation phases
 
@@ -45,8 +55,8 @@ checks. Toolkit integration and cross-platform output parsing remain to be teste
   JSON inventory of explicit endpoints and operator metadata. Validate entries
   before any network work and require an explicit target for an active run.
 - Capture asset ID, logical TLS identity, port, resolved address, UTC observation
-  time and evidence source. Accept owner, TLS termination point, dependency,
-  sensitivity and confidentiality lifetime as operator-supplied fields. Retain
+  time and evidence source. Accept owner, TLS termination point, authorization reference,
+  dependencies, criticality, sensitivity and confidentiality lifetime as operator-supplied fields. Retain
   provenance and leave absent fields unknown.
 - Reuse the eight-address maximum. Use a fixed probe budget per address, capped
   execution time for subprocesses, and explicit skipped-address counts. Document
@@ -120,7 +130,11 @@ Record mixed results and coverage per address. Findings can cite certificate
 algorithms and the relevant policy version, with confidence and a migration
 action tied to the evidence. Use key-establishment evidence to inform exposure
 of long-lived confidential traffic and treat certificate/PKI migration as a
-separate workstream. Use NIST IR 8547 for transition planning. Avoid an aggregate
+separate workstream. Rank suggested actions by confidentiality lifetime,
+sensitivity, exposure, criticality, ownership and migration lead time.
+Record a priority rationale and the inputs that remain unknown. An observed
+TLS terminator provides evidence for that hop. Assess a separately authorized
+upstream hop before drawing conclusions about end-to-end coverage. Use NIST IR 8547 for transition planning. Avoid an aggregate
 readiness score or a compliance verdict from endpoint observations.
 
 ### 5. Regression, security review and release gates
@@ -151,11 +165,13 @@ readiness score or a compliance verdict from endpoint observations.
 
 Use an isolated loopback or private lab network with explicit targets, an
 ephemeral lab CA, a pinned OpenSSL server/client and a second independently
-implemented TLS client with pinned versions. Keep the server, certificate,
+implemented TLS stack with pinned versions, such as Go `crypto/tls` after
+confirming group support and an independent way to observe the selected group. Keep the server, certificate,
 cipher policy and network conditions fixed while changing group policy.
 
 1. Capture the classical X25519 baseline with QRA and corroborate the observed
-   group from server logs or a controlled ServerHello capture.
+   group from server logs or a controlled ServerHello capture. Correlate with
+   the completed, authenticated QRA handshake from the same connection.
 2. Enable hybrid negotiation with classical compatibility. Demonstrate a
    verified hybrid session, a successful legacy-client connection selecting
    X25519 and an expected failure when the client and server lack a common
@@ -168,7 +184,8 @@ cipher policy and network conditions fixed while changing group policy.
    warm up, report sample counts, p50/p95 handshake duration, failure rate and
    bytes on the wire. Define timing boundaries and capture conditions. Exclude
    process startup time from handshake latency or report it separately. Treat
-   results as specific to the pinned environment.
+   results as specific to the pinned environment. Define any numeric performance
+   budget before evaluating the results, based on the modeled deployment.
 5. Revert to classical policy and verify the rollback with QRA. Deliver a
    reproducible runbook, sanitized reports, a measured comparison and a short
    release-ready case study. Publish any portfolio update after approval.
@@ -180,6 +197,9 @@ cipher policy and network conditions fixed while changing group policy.
 - [NIST FIPS 205, SLH-DSA](https://csrc.nist.gov/pubs/fips/205/final)
 - [NIST SP 800-227, KEM recommendations](https://csrc.nist.gov/pubs/sp/800/227/final)
 - [NIST IR 8547, final transition guidance](https://csrc.nist.gov/pubs/ir/8547/final)
+- [NIST CSWP 39 Update 1, cryptographic agility](https://csrc.nist.gov/pubs/cswp/39/upd1/considerations-for-achieving-cryptographic-agility/final)
+- [RFC 8446, TLS 1.3](https://www.rfc-editor.org/info/rfc8446)
+- [Go crypto/tls](https://pkg.go.dev/crypto/tls)
 - [NCCoE migration and cryptographic discovery](https://www.nccoe.nist.gov/applied-cryptography/migration-to-pqc)
 - [RFC 10024, TLS 1.3 hybrid key agreement](https://www.rfc-editor.org/rfc/rfc10024.html)
 - [IANA TLS Supported Groups registry](https://www.iana.org/assignments/tls-parameters/tls-parameters.xhtml#tls-parameters-8)
