@@ -117,7 +117,7 @@ certificate revocation status, or a complete security assessment.
 python -m unittest discover -s tests -v
 ```
 
-The suite contains **58 tests**. Unit tests cover controlled DNS, TCP and TLS outcomes. Integration tests use temporary listeners on `127.0.0.1` for real TCP connections and TLS handshakes, including certificate validation, hostname mismatch, untrusted certificates and handshake timeout. The test CA is loaded into individual SSL contexts.
+The suite contains **68 tests**. Unit tests cover controlled DNS, TCP and TLS outcomes, plus QRA inventory and OpenSSL handling. Integration tests use temporary listeners on `127.0.0.1` and a test CA scoped to the invocation. The dedicated OpenSSL job enables the hybrid loopback test with `NETOPS_REQUIRE_HYBRID=1`.
 
 GitHub Actions tests Python 3.11, 3.12 and 3.13 on Windows and Linux. All six jobs in the [release verification run](https://github.com/ikayofoegbu/network-ops-toolkit/actions/runs/41929088813) passed with 58 tests each. See the [verification record](docs/VERIFICATION.md) for commands, coverage and milestone results.
 
@@ -158,6 +158,39 @@ Do not put employer IP ranges, production hostnames, credentials, troubleshootin
 - [Windows walkthrough](docs/WINDOWS_DEMO.md): installation, tests and example commands.
 - [Verification record](docs/VERIFICATION.md): automated and local validation evidence.
 - [Security and release review](docs/RELEASE_REVIEW.md): history review, dependency checks and disposable TLS fixtures.
+
+## Quantum Readiness Assessment
+
+`qra` observes direct TLS on an explicitly authorized host and port. Python
+records verified leaf certificate evidence. Optional OpenSSL adds certificate
+algorithm details and authenticated TLS 1.3 group observations.
+
+```sh
+netops qra --host localhost --port 8443 --ca-file lab-ca.pem --openssl --json
+netops qra --host localhost --port 8443 --ca-file lab-ca.pem --hybrid --hybrid-only --json
+netops qra --inventory inventory.json --json
+```
+
+`--hybrid` defaults to `X25519MLKEM768`, offered alongside `X25519`.
+`--hybrid-only` adds a second, constrained offer per eligible address.
+`--openssl` alone inspects the certificate captured by Python offline. Use the
+same explicit CA bundle for both backends in a lab. Their default trust stores
+can differ. The assessment records local capability gaps and per-address outcomes.
+The negotiated TLS group and the certificate signature are independent findings.
+The optional handshake records authentication and the negotiated group from
+the same OpenSSL session. The baseline fingerprint belongs to the Python session.
+
+The inventory format is `{"schema_version":1,"endpoints":[{"host":"localhost","port":8443}]}`.
+Optional endpoint fields are `asset_id`, `owner`, `termination_point`,
+`authorization_reference`, `dependencies`, `sensitivity`, `criticality`,
+`confidentiality_lifetime` and `vendor_build`. Inventory-only runs use no network.
+An active run always takes its target from explicit command-line arguments.
+
+QRA JSON uses `report_type: quantum_readiness` and schema version 1, with the
+existing TLS connectivity report nested under `connectivity`. Exit codes are
+0 for a produced report (including incomplete evidence), 1 for operational
+errors before reporting, and 2 for invalid arguments or inventory format.
+See the [audit, evidence rules and M5 lab plan](docs/M4_QUANTUM_READINESS_PLAN.md).
 
 ## Supported scope
 

@@ -5,7 +5,7 @@ from __future__ import annotations
 import socket
 import ssl
 from time import perf_counter
-from typing import Any
+from typing import Any, Callable
 
 # OpenSSL X509 verification codes, not text matching against translated messages.
 # https://github.com/openssl/openssl/blob/master/include/openssl/x509_vfy.h.in
@@ -22,7 +22,10 @@ def validate_context(context: ssl.SSLContext) -> None:
         raise ValueError("TLS requires certificate and hostname verification")
 
 
-def handshake(connection: socket.socket, context: ssl.SSLContext, host: str) -> dict[str, Any]:
+def handshake(
+    connection: socket.socket, context: ssl.SSLContext, host: str, *,
+    observer: Callable[[ssl.SSLSocket], None] | None = None,
+) -> dict[str, Any]:
     """Record a TLS observation; no HTTP, application payload, or insecure retry."""
     started = perf_counter()
     result: dict[str, Any]
@@ -34,6 +37,8 @@ def handshake(connection: socket.socket, context: ssl.SSLContext, host: str) -> 
                 "protocol": secured.version(),
                 "cipher": cipher[0] if cipher else None,
             }
+            if observer is not None:
+                observer(secured)
     except ssl.SSLCertVerificationError as exc:
         code = getattr(exc, "verify_code", None)
         result = {
