@@ -1,10 +1,12 @@
-# M4 Quantum Readiness Assessment
+# Quantum Readiness Assessment: design and delivery
 
-Proposed implementation. Baseline audited on 2026-12-03 at
-`c79b6276a191e65af598f1d8b32680266ebcbee9` on `main`.
-Implementation branch: `feat/m4-quantum-readiness`. The historical
-`feat/m4-interview-demo` branch delivered troubleshooting examples and is
-preserved as release history.
+The **Quantum Readiness Assessment (M4)** and **hybrid TLS migration lab (M5)** are implemented on `main`. Start with the [offline QRA example](../README.md#try-qra-offline), see the [lab findings and reproduction steps](../lab/m5/README.md), or inspect the [recorded Linux results](../lab/m5/results-linux.json).
+
+QRA separates evidence of an authenticated TLS 1.3 negotiated group from the certificate signature. The completed lab verified classical baseline, hybrid compatibility, hybrid-only enforcement and rollback on loopback. Certificate authentication remained classical; the lab did not assess production traffic.
+
+## Design record
+
+The sections below preserve the pre-implementation audit and decision criteria. The baseline was audited on 2026-12-03 at `c79b6276a191e65af598f1d8b32680266ebcbee9`. For the shipped behavior, see [M4 implementation and review notes](#m4-implementation-and-review-notes).
 
 ## Repository audit
 
@@ -184,6 +186,8 @@ readiness score or a compliance verdict from endpoint observations.
   failed identity verification. M5 interoperability and benchmarks are separate.
 
 ## M5 Controlled TLS migration lab
+
+The [completed runbook](../lab/m5/README.md) documents the implemented loopback setup, measured results and boundaries. The design brief below is retained for context; its optional intermediary and constrained-path scenarios were not part of the recorded run.
 
 Use an isolated loopback or private lab network with explicit targets, an
 ephemeral lab CA, a pinned OpenSSL server/client and a second independently

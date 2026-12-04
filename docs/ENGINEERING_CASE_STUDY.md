@@ -1,5 +1,7 @@
 # Engineering case study: evidence before diagnosis
 
+This case study covers the DNS, TCP and TLS foundation. For the later quantum-readiness work, see the [QRA design and delivery record](M4_QUANTUM_READINESS_PLAN.md) and the [completed hybrid TLS lab](../lab/m5/README.md).
+
 ## Problem and scope
 
 A statement such as "the network is down" collapses several different questions:
@@ -54,7 +56,7 @@ test's security requirement.
 
 ## Verification
 
-The current suite contains **58 tests**: 29 original DNS/TCP tests, 25 TLS
+The foundation release suite contained **58 tests**: 29 original DNS/TCP tests, 25 TLS
 tests and four regression tests for the example reports. Integration tests
 exercise real TCP connections and TLS handshakes on loopback, including trusted
 TLS, hostname mismatch, untrusted certificates and handshake timeout.
@@ -62,7 +64,7 @@ TLS, hostname mismatch, untrusted certificates and handshake timeout.
 The [release verification run](https://github.com/ikayofoegbu/network-ops-toolkit/actions/runs/41929088813)
 passed all six Windows/Linux Python 3.11-3.13 jobs, with 58 tests per job. Local
 checks also verified editable installation, installed CLI commands, JSON
-output, example consistency and wheel license metadata.
+output, example consistency and wheel license metadata. See the [verification record](VERIFICATION.md) for coverage added in subsequent milestones.
 
 The [three troubleshooting cases](TROUBLESHOOTING_CASES.md) exercise the same
 report-generation path using deterministic simulated observations. Separate

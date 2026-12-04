@@ -1,6 +1,13 @@
 # Verification record
 
-## Release verification
+## Quantum-readiness verification
+
+The suite discovers **68 tests**. It includes offline inventory handling, controlled certificate and OpenSSL outcomes, and a hybrid TLS loopback test. The Windows/Linux matrix runs the base suite; the dedicated Linux job requires hybrid support with `NETOPS_REQUIRE_HYBRID=1`.
+
+- [M5 post-merge CI run](https://github.com/ikayofoegbu/network-ops-toolkit/actions/runs/47172560506)
+- [Hybrid TLS lab runbook](../lab/m5/README.md) and [recorded Linux results](../lab/m5/results-linux.json)
+
+## Foundation release verification
 
 The [release verification run](https://github.com/ikayofoegbu/network-ops-toolkit/actions/runs/41929088813)
 tested commit `c60ba2161bd3a65c2b821a062c4f02d47690e433`. All six jobs passed,
@@ -47,7 +54,7 @@ Unit tests inject controlled resolver/socket outcomes. Integration tests bind
 temporary listeners to `127.0.0.1`, with disposable certificate trust configured
 inside individual SSL contexts.
 
-## Local and packaging checks
+## Foundation release and packaging checks
 
 Release checks on Linux with Python 3.12.14 verified editable installation,
 all 58 tests, dependency consistency, source compilation, example text/JSON

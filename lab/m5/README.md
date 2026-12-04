@@ -1,9 +1,17 @@
-# M5 hybrid TLS migration lab
+# Hybrid TLS migration lab (M5)
 
 This lab exercises the M4 Quantum Readiness Assessment against four temporary
 TLS 1.3 policies on IPv4 loopback. The runner accepts no remote targets,
 creates a short-lived CA and server certificate, and removes both listeners and
 their key material when it exits. Trust is scoped to the lab clients.
+
+## What the lab verified
+
+The recorded Linux run covered 240 measured handshake attempts across four policies. A dual rollout accepted both classical and hybrid clients, hybrid-only policy rejected classical clients, and rollback restored classical connectivity. QRA's negotiated-group observations were cross-checked with Go's TLS connection state.
+
+[View the measured comparison](#measured-comparison) · [Open the recorded results](results-linux.json) · [Return to the toolkit quick start](../../README.md#quick-start)
+
+The experiment verified hybrid **key exchange** on loopback. Certificate authentication stayed classical, and the timings are not production performance estimates.
 
 ## Reproduce
 
