@@ -4,21 +4,28 @@
 
 **Independent engineering portfolio project · [MIT licensed](LICENSE)**
 
-A Python command-line toolkit for **single-host DNS and TCP diagnostics with optional validated direct TLS**. It records connection outcomes by address and produces readable or JSON reports with practical troubleshooting checks.
+A Python CLI for **DNS, TCP and validated TLS diagnostics**, with a **Quantum Readiness Assessment (QRA)** for inspecting TLS certificates and verifying which key-exchange group a TLS 1.3 connection actually negotiates.
+
+## Start here
+
+**First time? [Run the offline demo](#quick-start).** No target, credentials or OpenSSL required. In one report, see what DNS and TCP established and what remains untested.
+
+| If you want to… | Go here |
+| --- | --- |
+| Run the toolkit on Windows or Linux | [Quick start](#quick-start) |
+| Explore quantum readiness without contacting a server | [Run the offline QRA example](#try-qra-offline) |
+| Review the hybrid TLS experiment | [Lab findings and reproduction steps](lab/m5/README.md) · [Recorded results](lab/m5/results-linux.json) |
+| Understand how the project was built and tested | [Engineering case study](docs/ENGINEERING_CASE_STUDY.md) · [Verification record](docs/VERIFICATION.md) |
 
 ## What it does
 
-- Resolves a supplied hostname to IPv4 and IPv6 addresses.
-- Attempts a single TCP port on up to **8 distinct resolved addresses** (no port ranges or network scanning).
-- Distinguishes TCP connected, refused, timeout, unreachable and local permission errors where the OS exposes these distinctions.
-- Optionally validates a direct TLS handshake on the same TCP connection, preserving certificate, hostname, timeout and handshake outcomes.
-- Produces readable reports or structured JSON with observations and suggested next checks.
-- Includes offline examples, unit tests and five TCP/TLS loopback integration tests.
-- Tested in CI on Windows and Linux with Python 3.11–3.13 and **no third-party runtime dependencies**.
+- **Diagnose one host and port.** Resolve IPv4 and IPv6, test TCP against up to eight distinct addresses, and optionally validate direct TLS. Get per-address observations, suggested next checks and text or JSON output.
+- **Assess quantum readiness.** Document endpoints offline or inspect an authorized endpoint. An optional OpenSSL backend can report an authenticated TLS 1.3 negotiated group separately from the certificate signature.
+- **Demonstrate migration and rollback.** The recorded Linux loopback lab covers classical baseline, hybrid with classical compatibility, hybrid-only enforcement, and rollback. It does not represent production performance or post-quantum certificate authentication.
 
 ## Quick start
 
-Install Python 3.11+ and Git, then obtain the source:
+Install Python 3.11+ and Git. Clone the repository (the default branch is `main`):
 
 ```text
 git clone https://github.com/ikayofoegbu/network-ops-toolkit.git
@@ -34,7 +41,7 @@ py -3 -m venv .venv
 & .\.venv\Scripts\python.exe -m netops demo --json
 ```
 
-On Linux:
+On Linux (if your distribution packages `venv` separately, install it first):
 
 ```bash
 python3 -m venv .venv
@@ -44,13 +51,7 @@ python -m netops demo
 python -m netops demo --json
 ```
 
-The demo is synthetic and **does not access the network**. Installation downloads build tooling if needed; the package itself has no third-party runtime dependencies. Probe only an endpoint you control or are authorized to test:
-
-```text
-python -m netops probe --host YOUR_AUTHORIZED_HOST --port 443 --timeout 2 --tls --json
-```
-
-On Windows without activation, replace `python` with `& .\.venv\Scripts\python.exe` in subsequent commands. Replace `YOUR_AUTHORIZED_HOST` with a hostname or IP address, not a URL. Real results vary by system, DNS, endpoint and policy. A failed real probe returns exit code `1`; input/usage errors return `2`; TCP connectivity established returns `0`. When `--tls` is requested, exit `0` requires at least one validated TLS handshake; TCP success alone is insufficient.
+The demo is synthetic and **does not access the network**. Installation downloads build tooling if needed; the package itself has no third-party runtime dependencies.
 
 ### Synthetic demonstration
 
@@ -69,6 +70,16 @@ Suggested next checks:
 ```
 
 `192.0.2.10` is a documentation-only address; the demo's successful result is entirely simulated.
+
+### Run a live probe
+
+Probe only an endpoint you control or are authorized to test:
+
+```text
+python -m netops probe --host YOUR_AUTHORIZED_HOST --port 443 --timeout 2 --tls --json
+```
+
+On Windows without activation, replace `python` with `& .\.venv\Scripts\python.exe` in subsequent commands. Replace `YOUR_AUTHORIZED_HOST` with a hostname or IP address, not a URL. Real results vary by system, DNS, endpoint and policy. A failed real probe returns exit code `1`; input/usage errors return `2`; TCP connectivity established returns `0`. When `--tls` is requested, exit `0` requires at least one validated TLS handshake; TCP success alone is insufficient.
 
 ## Optional TLS diagnostic
 
@@ -119,7 +130,7 @@ python -m unittest discover -s tests -v
 
 The suite contains **68 tests**. Unit tests cover controlled DNS, TCP and TLS outcomes, plus QRA inventory and OpenSSL handling. Integration tests use temporary listeners on `127.0.0.1` and a test CA scoped to the invocation. The dedicated OpenSSL job enables the hybrid loopback test with `NETOPS_REQUIRE_HYBRID=1`.
 
-GitHub Actions tests Python 3.11, 3.12 and 3.13 on Windows and Linux. All six jobs in the [release verification run](https://github.com/ikayofoegbu/network-ops-toolkit/actions/runs/41929088813) passed with 58 tests each. See the [verification record](docs/VERIFICATION.md) for commands, coverage and milestone results.
+[GitHub Actions](https://github.com/ikayofoegbu/network-ops-toolkit/actions) tests Python 3.11–3.13 on Windows and Linux. See the [post-merge checks for the M5 lab](https://github.com/ikayofoegbu/network-ops-toolkit/actions/runs/47172560506) and the [verification record](docs/VERIFICATION.md) for current coverage and historical milestones.
 
 ## Troubleshooting examples
 
@@ -140,10 +151,13 @@ Read the [case walkthroughs](docs/TROUBLESHOOTING_CASES.md), [engineering case s
 src/netops/diagnostics.py  single-target DNS/TCP observations and cautious interpretations
 src/netops/cli.py          argument validation, text/JSON output and exit codes
 src/netops/tls.py          validated TLS observations and cautious interpretation
+src/netops/qra.py          endpoint inventory and quantum-readiness assessment
 src/netops/__main__.py     python -m netops entry point
 tests/                    mocked unit tests and local TCP/TLS integration tests
 tests/fixtures/tls/        explicitly disposable TLS test certificates and key
 examples/demo-report.json reproducible JSON output from the synthetic demo
+examples/qra-inventory.json offline QRA input example
+lab/m5/                   reproducible hybrid TLS lab and recorded results
 .github/workflows/ci.yml cross-platform automated checks
 ```
 
@@ -161,14 +175,27 @@ Do not put employer IP ranges, production hostnames, credentials, troubleshootin
 
 ## Quantum Readiness Assessment
 
+### Try QRA offline
+
+From the repository root, run the bundled sample inventory through QRA:
+
+```text
+python -m netops qra --inventory examples/qra-inventory.json --json
+```
+
+On PowerShell, use the virtual environment’s Python executable as shown in [Quick start](#quick-start). This command loads the sample inventory but does not perform DNS lookups or TLS handshakes. The example contains no live endpoint and does not claim that any endpoint is quantum-ready.
+
+### Assess an authorized TLS endpoint
+
 `qra` observes direct TLS on an explicitly authorized host and port. Python
 records verified leaf certificate evidence. Optional OpenSSL adds certificate
 algorithm details and authenticated TLS 1.3 group observations.
 
+The following localhost examples assume a running TLS service on port 8443 and its trusted CA saved locally as `lab-ca.pem`. These are not required for the offline quick start.
+
 ```sh
 netops qra --host localhost --port 8443 --ca-file lab-ca.pem --openssl --json
 netops qra --host localhost --port 8443 --ca-file lab-ca.pem --hybrid --hybrid-only --json
-netops qra --inventory inventory.json --json
 ```
 
 `--hybrid` defaults to `X25519MLKEM768`, offered alongside `X25519`.
@@ -190,7 +217,7 @@ QRA JSON uses `report_type: quantum_readiness` and schema version 1, with the
 existing TLS connectivity report nested under `connectivity`. Exit codes are
 0 for a produced report (including incomplete evidence), 1 for operational
 errors before reporting, and 2 for invalid arguments or inventory format.
-See the [audit, evidence rules and M5 lab plan](docs/M4_QUANTUM_READINESS_PLAN.md).
+See the [QRA design and evidence rules](docs/M4_QUANTUM_READINESS_PLAN.md).
 
 The [M5 loopback lab](lab/m5/README.md) uses QRA and an independent Go TLS peer
 to validate classical-to-hybrid migration, classical client compatibility,
@@ -198,7 +225,7 @@ hybrid-only enforcement and rollback.
 
 ## Supported scope
 
-The toolkit reports DNS resolution, TCP connectivity and optional direct TLS validation. HTTP, STARTTLS and certificate revocation checks are outside its scope. Windows and Linux are covered by CI; macOS execution and IPv6 TLS integration are outside the current test matrix. DNS and trust-store loading follow the host environment's timing and configuration.
+The toolkit reports DNS resolution, TCP connectivity, direct TLS validation and QRA evidence for a single selected endpoint. An observed hybrid group does not establish that an entire service is quantum-safe. HTTP, STARTTLS and certificate revocation checks are outside its scope. Windows and Linux are covered by CI; macOS execution and IPv6 TLS integration are outside the current test matrix. DNS and trust-store loading follow the host environment's timing and configuration.
 
 ## Project and license
 

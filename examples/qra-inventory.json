@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "endpoints": [
+    {
+      "host": "service.example",
+      "port": 443,
+      "asset_id": "DEMO-001",
+      "termination_point": "Example TLS endpoint"
+    }
+  ]
+}

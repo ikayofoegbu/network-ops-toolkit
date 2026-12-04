@@ -1,7 +1,6 @@
 # Windows installation and troubleshooting walkthrough
 
-This walkthrough installs the toolkit, runs its automated tests and renders
-three reproducible troubleshooting cases in PowerShell.
+This walkthrough gets the toolkit running in PowerShell, then shows how to try the offline demo and verify the installation.
 
 ## Requirements
 
@@ -24,20 +23,31 @@ if ($LASTEXITCODE -ne 0) { throw 'Clone failed.' }
 Set-Location -LiteralPath $demoPath
 ```
 
-Create an isolated environment and run the test suite:
+Create an isolated environment and run the offline demo:
 
 ```powershell
 py -3 -m venv .venv
 if ($LASTEXITCODE -ne 0) { throw 'Virtual environment creation failed.' }
 & .\.venv\Scripts\python.exe -m pip install -e .
 if ($LASTEXITCODE -ne 0) { throw 'Installation failed.' }
+& .\.venv\Scripts\python.exe -m netops demo
+if ($LASTEXITCODE -ne 0) { throw 'Offline demo failed.' }
+```
+
+The demo prints a simulated connectivity report without contacting a server. To try the quantum-readiness inventory the same way:
+
+```powershell
+& .\.venv\Scripts\python.exe -m netops qra --inventory examples\qra-inventory.json --json
+```
+
+## Run automated tests
+
+```powershell
 & .\.venv\Scripts\python.exe -m unittest discover -s tests -v
 if ($LASTEXITCODE -ne 0) { throw 'Test suite failed.' }
 ```
 
-Expect 58 passing tests. The integration tests use temporary loopback listeners
-for real TCP and TLS checks. Example reports below use deterministic simulated
-observations.
+The suite discovers 68 tests. The hybrid integration test may be skipped when the required OpenSSL capability is unavailable; the dedicated Linux CI job requires it. The other integration tests use temporary loopback listeners. The examples below are simulated.
 
 ## Run the troubleshooting cases
 
